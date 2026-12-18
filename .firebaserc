@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "aquagallery"
+  },
+  "targets": {
+    "aquagallery": {
+      "hosting": {
+        "kuji": [
+          "kuji"
+        ]
+      }
+    }
+  }
+}

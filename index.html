@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>宝くじ、当たるかな？｜長期損益＆当選確率シミュレーター</title>
+  <meta
+    name="description"
+    content="年末ジャンボ・サマージャンボ・スクラッチを何枚ずつ買い続けると何年後に1等が当たるのか？リアルな当選確率で時間を進め、累計損益グラフと当選履歴から宝くじの真実を見極めるWebアプリ。"
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Noto+Sans+JP:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2318202c'/%3E%3Cpath d='M6 22l7-6 5 4 8-10' fill='none' stroke='%23e5a01d' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='26' cy='10' r='3' fill='%2334d399'/%3E%3C/svg%3E"
+  />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="header">
+      <div class="header__title-group">
+        <h1>宝くじ、当たるかな？</h1>
+        <p class="header__subtitle">
+          何枚・いつ買うかを選んで時間を進め、累計損益と1等当選までの歳月を見極めるシミュレーター
+        </p>
+      </div>
+      <div class="header__note">
+        2026年公式ユニット確率準拠・非課税換算
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- 左パネル：購入設定＆シミュレーション操作 -->
+      <aside class="panel controls" aria-label="購入設定と操作">
+        <section>
+          <div class="section-label">
+            <h2>1. いつ買う？（複数選択可）</h2>
+            <span>対象くじ</span>
+          </div>
+
+          <div class="lottery-list" id="lottery-list">
+            <button
+              type="button"
+              class="lottery-option is-selected"
+              id="opt-nenmatsu"
+              data-lottery="nenmatsu"
+              aria-pressed="true"
+            >
+              <span class="lottery-option__check" aria-hidden="true">✓</span>
+              <span class="lottery-option__body">
+                <span class="lottery-option__top">
+                  <span class="lottery-option__name">年末ジャンボ</span>
+                  <span class="lottery-option__season">毎年 12月</span>
+                </span>
+                <span class="lottery-option__meta">
+                  <span>1枚 <strong>300円</strong></span>
+                  <span>1等 <strong>7億円</strong>（1/2,000万）</span>
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="lottery-option"
+              id="opt-summer"
+              data-lottery="summer"
+              aria-pressed="false"
+            >
+              <span class="lottery-option__check" aria-hidden="true"></span>
+              <span class="lottery-option__body">
+                <span class="lottery-option__top">
+                  <span class="lottery-option__name">サマージャンボ</span>
+                  <span class="lottery-option__season">毎年 8月</span>
+                </span>
+                <span class="lottery-option__meta">
+                  <span>1枚 <strong>300円</strong></span>
+                  <span>1等 <strong>5億円</strong>（1/1,000万）</span>
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              class="lottery-option"
+              id="opt-scratch"
+              data-lottery="scratch"
+              aria-pressed="false"
+            >
+              <span class="lottery-option__check" aria-hidden="true"></span>
+              <span class="lottery-option__body">
+                <span class="lottery-option__top">
+                  <span class="lottery-option__name">スクラッチ</span>
+                  <span class="lottery-option__season">通年発売</span>
+                </span>
+                <span class="lottery-option__meta">
+                  <span>1枚 <strong>200円</strong></span>
+                  <span>1等 <strong>100万円</strong>（約1/16.7万）</span>
+                </span>
+              </span>
+            </button>
+          </div>
+
+          <div class="sub-option" id="scratch-freq-wrap" hidden>
+            <div class="sub-option__title">スクラッチの購入頻度</div>
+            <div class="seg-group" id="scratch-freq-group">
+              <button type="button" class="seg-btn" data-freq="1">年1回</button>
+              <button type="button" class="seg-btn is-active" data-freq="12">毎月</button>
+              <button type="button" class="seg-btn" data-freq="52">毎週</button>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <div class="section-label">
+            <h2>2. 1回に何枚買う？</h2>
+            <span id="draw-cost-hint">1回 30,000円</span>
+          </div>
+
+          <div class="ticket-input-row">
+            <label class="ticket-number-wrap" for="ticket-count-input">
+              <input
+                id="ticket-count-input"
+                type="number"
+                min="1"
+                max="10000"
+                step="1"
+                value="100"
+                inputmode="numeric"
+              />
+              <span>枚 / 回</span>
+            </label>
+          </div>
+
+          <div class="preset-row" id="ticket-presets">
+            <button type="button" class="preset-btn" data-tickets="10">10枚</button>
+            <button type="button" class="preset-btn" data-tickets="30">30枚</button>
+            <button type="button" class="preset-btn is-active" data-tickets="100">100枚</button>
+            <button type="button" class="preset-btn" data-tickets="300">300枚</button>
+            <button type="button" class="preset-btn" data-tickets="1000">1,000枚</button>
+          </div>
+
+          <input
+            id="ticket-slider"
+            class="range-slider"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="50"
+            aria-label="1回の購入枚数スライダー"
+          />
+
+          <div class="buy-mode-row" id="buy-mode-row">
+            <span class="buy-mode-label">ジャンボ買い方</span>
+            <div class="seg-group" id="buy-mode-group">
+              <button type="button" class="seg-btn is-active" data-mode="bara">バラ</button>
+              <button type="button" class="seg-btn" data-mode="renban">連番(10枚組)</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 事前試算 -->
+        <section class="plan-preview" aria-label="購入プランの事前試算">
+          <div>
+            <div class="plan-stat__label">年間購入額</div>
+            <div class="plan-stat__value" id="preview-annual-cost">30,000円</div>
+          </div>
+          <div>
+            <div class="plan-stat__label">理論還元率</div>
+            <div class="plan-stat__value" id="preview-return-rate">50.0%</div>
+          </div>
+          <div class="plan-stat--wide">
+            <span class="plan-stat__label">1等が当たるまでの平均待機年数</span>
+            <span class="plan-stat__value" id="preview-expected-years">約20.0万年</span>
+          </div>
+        </section>
+
+        <!-- 実行ボタン -->
+        <section class="action-stack">
+          <button type="button" class="btn btn--primary" id="btn-toggle-run">
+            ▶ シミュレーション開始
+          </button>
+          <button type="button" class="btn btn--warp" id="btn-warp-top">
+            ⚡ 1等が当たるまで早送り
+          </button>
+          <button type="button" class="btn btn--ghost" id="btn-reset">
+            ↻ 0年目にリセット
+          </button>
+        </section>
+
+        <!-- 進行速度・停止条件 -->
+        <section class="sim-options">
+          <div>
+            <div class="section-label">
+              <h2>時間の進み方</h2>
+              <span id="speed-hint">100年 / 秒</span>
+            </div>
+            <div class="speed-row" id="speed-group">
+              <button type="button" class="speed-btn" data-speed="1">1年</button>
+              <button type="button" class="speed-btn" data-speed="10">10年</button>
+              <button type="button" class="speed-btn is-active" data-speed="100">100年</button>
+              <button type="button" class="speed-btn" data-speed="1000">1千</button>
+              <button type="button" class="speed-btn" data-speed="10000">1万</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-label">
+              <h2>自動ストップ条件</h2>
+            </div>
+            <select id="stop-condition" class="select-field" aria-label="自動ストップ条件">
+              <option value="none">ずっと続ける（手動停止）</option>
+              <option value="first_top" selected>1等が当たったら停止</option>
+              <option value="positive">累計収支がプラスになったら停止</option>
+              <option value="year_100">100年で停止（人生1回分）</option>
+              <option value="year_1000">1,000年で停止</option>
+            </select>
+          </div>
+        </section>
+      </aside>
+
+      <!-- 右ステージ：メトリクス・動的グラフ・履歴 -->
+      <div class="stage">
+        <!-- 4指標 KPI -->
+        <section class="kpi-grid" aria-label="シミュレーション現在値">
+          <div class="kpi-card">
+            <div class="kpi-card__label">
+              <span>経過年数</span>
+              <span class="status-badge" id="era-badge">スタート前</span>
+            </div>
+            <div class="kpi-card__value" id="kpi-year">0年目</div>
+            <div class="kpi-card__sub" id="kpi-calendar">西暦 2026年〜</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card__label">
+              <span>累計収支（損益）</span>
+              <span class="status-badge" id="balance-badge">¥0</span>
+            </div>
+            <div class="kpi-card__value" id="kpi-balance">0円</div>
+            <div class="kpi-card__sub" id="kpi-peak">最高: 0円</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card__label">
+              <span>累計投資 / 当選</span>
+            </div>
+            <div class="kpi-card__value" id="kpi-cost">0円</div>
+            <div class="kpi-card__sub" id="kpi-win">累計当選: 0円（0枚）</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-card__label">
+              <span>実測回収率</span>
+              <span class="status-badge status-badge--gold" id="top-count-badge">1等 0回</span>
+            </div>
+            <div class="kpi-card__value" id="kpi-roi">—</div>
+            <div class="kpi-card__sub" id="kpi-best-win">最高当選: まだなし</div>
+          </div>
+        </section>
+
+        <!-- 累計損益グラフ -->
+        <section class="panel chart-panel" id="chart-panel" aria-label="累計損益グラフ">
+          <div class="chart-header">
+            <h2 class="chart-header__title">累計損益の推移（グラフ上限は自動スケール）</h2>
+            <div class="chart-meta">
+              <span class="legend-item"><span class="legend-dot legend-dot--pos"></span>プラス収支</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--neg"></span>マイナス収支</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--top"></span>高額・1等当選</span>
+            </div>
+          </div>
+
+          <div class="chart-canvas-wrap">
+            <canvas id="profit-chart" aria-label="経過年数ごとの累計損益グラフ"></canvas>
+          </div>
+
+          <div class="chart-scale-bar">
+            <span>
+              現在の表示レンジ：上限 <strong id="scale-max">+50万円</strong> ／ 下限 <strong id="scale-min">-50万円</strong>
+            </span>
+            <span>グラフ上にカーソルを合わせると各年の詳細を確認できます</span>
+          </div>
+        </section>
+
+        <!-- 見極め診断バナー -->
+        <section class="verdict" id="verdict-box" aria-live="polite">
+          <div class="verdict__title" id="verdict-title">シミュレーション待機中</div>
+          <div class="verdict__body" id="verdict-body">
+            購入する宝くじと枚数を選び、時間を進めて損益の推移を確かめてみましょう。
+          </div>
+        </section>
+
+        <!-- 当選履歴＆等級サマリー -->
+        <section class="panel bottom-panel" aria-label="当選履歴と等級別集計">
+          <div class="tab-bar">
+            <div class="tab-list" role="tablist">
+              <button
+                type="button"
+                class="tab-btn is-active"
+                id="tab-btn-history"
+                role="tab"
+                aria-selected="true"
+                data-tab="history"
+              >
+                高額当選の履歴
+              </button>
+              <button
+                type="button"
+                class="tab-btn"
+                id="tab-btn-tiers"
+                role="tab"
+                aria-selected="false"
+                data-tab="tiers"
+              >
+                等級別の当選回数・確率
+              </button>
+            </div>
+            <span class="tab-meta" id="history-count-label">記録 0件</span>
+          </div>
+
+          <div class="tab-pane" id="pane-history" role="tabpanel">
+            <ul class="history-list" id="history-list">
+              <li class="history-empty">
+                まだ高額当選の履歴はありません。時間を進めると「◯◯年目に当たりました」の記録がここに追加されます。
+              </li>
+            </ul>
+          </div>
+
+          <div class="tab-pane" id="pane-tiers" role="tabpanel" hidden>
+            <div class="tier-table-wrap">
+              <table class="tier-table">
+                <thead>
+                  <tr>
+                    <th>くじ</th>
+                    <th>等級</th>
+                    <th class="num">当せん金</th>
+                    <th class="num">理論確率</th>
+                    <th class="num">当選回数</th>
+                    <th class="num">累計賞金</th>
+                  </tr>
+                </thead>
+                <tbody id="tier-table-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+  <script type="module" src="./firebase-init.js"></script>
+</body>
+</html>
