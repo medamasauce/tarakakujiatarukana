@@ -8,11 +8,13 @@ import {
   LOTTERIES,
   LOTTERY_LIST,
   START_YEAR,
+  DEFAULT_SITE_URL,
   getPlanSummary,
   formatYen,
   formatYears,
   formatCalendarYear,
   getTimeScaleLabel,
+  buildSharePayload,
 } from './lottery-data.js';
 import { LotterySimulator } from './simulator.js';
 import { ProfitChart } from './chart.js';
@@ -113,6 +115,9 @@ const el = {
   verdictBox: document.getElementById('verdict-box'),
   verdictTitle: document.getElementById('verdict-title'),
   verdictBody: document.getElementById('verdict-body'),
+  shareActions: document.getElementById('share-actions'),
+  btnShareX: document.getElementById('btn-share-x'),
+  btnCopyResult: document.getElementById('btn-copy-result'),
 
   tabButtons: [...document.querySelectorAll('[data-tab]')],
   paneHistory: document.getElementById('pane-history'),
@@ -319,6 +324,7 @@ function renderStats() {
   el.verdictBox.className = `verdict verdict--${verdict.tone}`;
   el.verdictTitle.textContent = verdict.title;
   el.verdictBody.textContent = verdict.body;
+  el.shareActions.hidden = simulator.year === 0;
 }
 
 function renderHistory(force = false) {
@@ -732,6 +738,50 @@ for (const btn of el.historyFilterButtons) {
     renderHistory(true);
   });
 }
+
+function getLiveSiteUrl() {
+  const { protocol, hostname, origin, pathname } = window.location;
+  if (
+    (protocol === 'https:' || protocol === 'http:') &&
+    hostname !== 'localhost' &&
+    hostname !== '127.0.0.1'
+  ) {
+    return `${origin}${pathname}`;
+  }
+  return DEFAULT_SITE_URL;
+}
+
+let copyTimer = null;
+
+el.btnShareX.addEventListener('click', () => {
+  if (simulator.year === 0) return;
+  const { intentUrl } = buildSharePayload(simulator, state, getLiveSiteUrl());
+  window.open(intentUrl, '_blank', 'noopener,noreferrer');
+});
+
+el.btnCopyResult.addEventListener('click', async () => {
+  if (simulator.year === 0) return;
+  const { copyText } = buildSharePayload(simulator, state, getLiveSiteUrl());
+  try {
+    await navigator.clipboard.writeText(copyText);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = copyText;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+  }
+  el.btnCopyResult.textContent = 'コピーしました ✓';
+  el.btnCopyResult.classList.add('is-copied');
+  if (copyTimer) clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    el.btnCopyResult.textContent = '文面をコピー';
+    el.btnCopyResult.classList.remove('is-copied');
+  }, 2000);
+});
 
 // 初期描画
 renderLotterySelector();

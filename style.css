@@ -898,16 +898,89 @@ body {
   color: var(--ink);
 }
 
-/* 見極め診断バナー */
+/* 見極め診断バナー＆Xシェア */
 .verdict {
   padding: 12px 15px;
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   background: var(--bg-surface);
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.verdict__content {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
   flex-direction: column;
   gap: 3px;
-  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.verdict__actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.verdict__actions[hidden] {
+  display: none;
+}
+
+.btn-share {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.14s ease, background-color 0.14s ease, transform 0.08s ease;
+}
+
+.btn-share:active {
+  transform: translateY(1px);
+}
+
+.btn-share--x {
+  background: #111418;
+  color: #ffffff;
+  border: 1px solid #111418;
+}
+
+.btn-share--x:hover {
+  opacity: 0.88;
+}
+
+.btn-share__icon {
+  font-size: 13px;
+  line-height: 1;
+}
+
+.btn-share--copy {
+  background: var(--bg-surface);
+  color: var(--ink);
+  border: 1px solid var(--border-strong);
+}
+
+.btn-share--copy:hover {
+  background: var(--bg-subtle);
+}
+
+.btn-share--copy.is-copied {
+  background: var(--positive-bg);
+  border-color: var(--positive-border);
+  color: var(--positive);
 }
 
 .verdict--positive {
@@ -1371,6 +1444,12 @@ body {
 
   .chart-scale-bar__tip {
     display: none;
+  }
+
+  .verdict__actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 
   .history-item {

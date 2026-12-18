@@ -459,3 +459,50 @@ export function formatYears(years) {
   if (years >= 1) return `約${years.toFixed(1)}年`;
   return '1年未満';
 }
+
+export const DEFAULT_SITE_URL = 'https://medamasauce.github.io/tarakakujiatarukana/';
+
+/**
+ * X（旧Twitter）投稿用の文面と Intent URL を生成
+ */
+export function buildSharePayload(sim, config, siteUrl = DEFAULT_SITE_URL) {
+  const summary = getPlanSummary(config);
+  const annualText = formatYen(summary.annualCost, {
+    compact: summary.annualCost >= 100_000_000,
+  });
+
+  const ids = config.selectedIds;
+  let lotLabel = '宝くじ';
+  if (ids.length === LOTTERY_LIST.length) {
+    lotLabel = '全13種';
+  } else if (ids.length === 1) {
+    lotLabel = LOTTERIES[ids[0]]?.name || '宝くじ';
+  } else if (ids.length === 2) {
+    lotLabel = ids.map((id) => LOTTERIES[id]?.shortName).join('・');
+  } else {
+    lotLabel = `${LOTTERIES[ids[0]]?.shortName}など${ids.length}種`;
+  }
+
+  const balanceText = formatYen(sim.balance, {
+    showSign: true,
+    compact: Math.abs(sim.balance) >= 100_000_000,
+  });
+
+  const hasNumbersOnly = ids.every((id) => id === 'numbers3' || id === 'numbers4');
+  const topLabel = hasNumbersOnly ? 'ストレート' : '1等';
+
+  let text;
+  if (sim.topWinCount > 0 && sim.firstTopWinYear !== null) {
+    const hitYear = sim.firstTopWinYear;
+    const calText = formatCalendarYear(START_YEAR + hitYear - 1).replace(' ', '');
+    text = `毎年${annualText}分の宝くじ（${lotLabel}）を買い続け、${calText}（${hitYear.toLocaleString('ja-JP')}年目）に${topLabel}が当たりました！収支は${balanceText}です。 #宝くじ当たるかな`;
+  } else {
+    const calText = formatCalendarYear(START_YEAR + Math.max(0, sim.year - 1)).replace(' ', '');
+    text = `毎年${annualText}分の宝くじ（${lotLabel}）を${sim.year.toLocaleString('ja-JP')}年間（${calText}まで）買い続けましたが${topLabel}ならず。収支は${balanceText}です。 #宝くじ当たるかな`;
+  }
+
+  const intentUrl = `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(siteUrl)}`;
+  const copyText = `${text}\n${siteUrl}`;
+  return { text, copyText, intentUrl, siteUrl };
+}
+

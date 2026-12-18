@@ -8,6 +8,19 @@
     name="description"
     content="5大ジャンボ・年末ジャンボミニ・ロト7・ロト6・ミニロト・ナンバーズ3/4・スクラッチ全13種に対応。1等から末等（200円/300円）まで全等級をリアル確率で再現し、累計損益グラフと当選履歴から宝くじの真実を見極めるWebアプリ。"
   />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="宝くじ、当たるかな？｜長期損益＆全等級シミュレーター" />
+  <meta
+    property="og:description"
+    content="毎年宝くじを買い続けたら何年後に1等が当たって収支はプラスになる？全13種・全等級をリアル確率でシミュレーション。"
+  />
+  <meta property="og:url" content="https://medamasauce.github.io/tarakakujiatarukana/" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="宝くじ、当たるかな？｜長期損益＆全等級シミュレーター" />
+  <meta
+    name="twitter:description"
+    content="毎年宝くじを買い続けたら何年後に1等が当たって収支はプラスになる？全13種・全等級をリアル確率でシミュレーション。"
+  />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -273,11 +286,22 @@
           </div>
         </section>
 
-        <!-- 見極め診断バナー -->
+        <!-- 見極め診断バナー＆Xシェア -->
         <section class="verdict" id="verdict-box" aria-live="polite">
-          <div class="verdict__title" id="verdict-title">シミュレーション待機中</div>
-          <div class="verdict__body" id="verdict-body">
-            まずは「+1年」で1年分を試すか、「シミュレーション開始」「1等まで早送り」で長期の損益推移を確かめてみましょう。
+          <div class="verdict__content">
+            <div class="verdict__title" id="verdict-title">シミュレーション待機中</div>
+            <div class="verdict__body" id="verdict-body">
+              まずは「+1年」で1年分を試すか、「シミュレーション開始」「1等まで早送り」で長期の損益推移を確かめてみましょう。
+            </div>
+          </div>
+          <div class="verdict__actions" id="share-actions" hidden>
+            <button type="button" class="btn-share btn-share--x" id="btn-share-x">
+              <span class="btn-share__icon" aria-hidden="true">𝕏</span>
+              <span>結果をポスト</span>
+            </button>
+            <button type="button" class="btn-share btn-share--copy" id="btn-copy-result">
+              文面をコピー
+            </button>
           </div>
         </section>
 
