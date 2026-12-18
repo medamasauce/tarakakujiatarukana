@@ -140,20 +140,75 @@ body {
   color: var(--ink-muted);
 }
 
+/* カテゴリタブ・クイックセット・選択チップ */
+.cat-tabs {
+  margin-bottom: 8px;
+}
+
+.cat-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  margin-left: 3px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
+.cat-badge[hidden] {
+  display: none;
+}
+
+.bundle-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.bundle-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-page);
+  color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 3px 9px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.bundle-btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
 /* くじ種類選択カード */
 .lottery-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
+  max-height: 292px;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .lottery-option {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 11px;
+  gap: 10px;
   width: 100%;
-  padding: 11px 12px;
+  padding: 9px 11px;
   text-align: left;
   background: var(--bg-surface);
   border: 1.5px solid var(--border);
@@ -175,9 +230,9 @@ body {
 }
 
 .lottery-option__check {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
+  flex: 0 0 17px;
+  width: 17px;
+  height: 17px;
   margin-top: 2px;
   border-radius: 4px;
   border: 1.5px solid var(--border-strong);
@@ -185,6 +240,7 @@ body {
   align-items: center;
   justify-content: center;
   background: #ffffff;
+  font-size: 11px;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
@@ -203,33 +259,68 @@ body {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .lottery-option__name {
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 700;
   color: var(--ink);
 }
 
 .lottery-option__season {
-  font-size: 11.5px;
+  font-size: 11px;
   color: var(--ink-muted);
   white-space: nowrap;
 }
 
 .lottery-option__meta {
-  margin-top: 3px;
+  margin-top: 2px;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 10px;
-  font-size: 11.5px;
+  gap: 3px 9px;
+  font-size: 11px;
   color: var(--ink-secondary);
 }
 
 .lottery-option__meta strong {
   color: var(--ink);
   font-weight: 600;
+}
+
+.selected-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.selected-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.selected-chip button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 0 1px;
+  color: var(--ink-muted);
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.selected-chip button:hover {
+  color: var(--negative);
 }
 
 /* スクラッチ購入頻度 */
@@ -586,6 +677,7 @@ body {
   font-weight: 600;
   color: var(--ink-muted);
   margin-bottom: 5px;
+  white-space: nowrap;
 }
 
 .kpi-card__value {
@@ -833,12 +925,58 @@ body {
   display: none;
 }
 
-/* 当選履歴リスト */
+/* 当選履歴フィルタ＆リスト */
+.history-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.filter-pill {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.filter-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.filter-pill.is-active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+}
+
+.history-toolbar__hint {
+  font-size: 11.5px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
 .history-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  max-height: 290px;
+  max-height: 300px;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -861,6 +999,11 @@ body {
   border-radius: var(--radius-sm);
   border: 1px solid hsl(36, 16%, 89%);
   background: var(--bg-surface);
+}
+
+.history-item--major {
+  background: hsl(42, 42%, 97%);
+  border-color: hsl(39, 44%, 80%);
 }
 
 .history-item--top {
@@ -905,7 +1048,12 @@ body {
   font-size: 11px;
   font-weight: 700;
   background: var(--bg-subtle);
-  color: var(--ink);
+  color: var(--ink-secondary);
+}
+
+.tier-tag--major {
+  background: hsl(38, 65%, 88%);
+  color: hsl(34, 80%, 28%);
 }
 
 .tier-tag--top {
@@ -937,6 +1085,8 @@ body {
 /* 等級集計テーブル */
 .tier-table-wrap {
   overflow-x: auto;
+  max-height: 360px;
+  overflow-y: auto;
 }
 
 .tier-table {
@@ -957,6 +1107,9 @@ body {
   font-size: 11.5px;
   font-weight: 700;
   color: var(--ink-muted);
+  position: sticky;
+  top: 0;
+  background: var(--bg-surface);
 }
 
 .tier-table td.num,
@@ -969,6 +1122,18 @@ body {
 .tier-table tr.is-hit-top {
   background: var(--gold-bg);
   font-weight: 700;
+}
+
+.tier-table tr.is-hit-any {
+  color: var(--ink);
+}
+
+.tier-table tfoot tr.tier-total-row td {
+  border-top: 2px solid var(--border-strong);
+  border-bottom: 0;
+  background: var(--bg-subtle);
+  font-weight: 700;
+  color: var(--ink);
 }
 
 /* 1等当選フラッシュ演出 */

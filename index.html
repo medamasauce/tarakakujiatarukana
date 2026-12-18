@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>宝くじ、当たるかな？｜長期損益＆当選確率シミュレーター</title>
+  <title>宝くじ、当たるかな？｜長期損益＆全等級シミュレーター</title>
   <meta
     name="description"
-    content="年末ジャンボ・サマージャンボ・スクラッチを何枚ずつ買い続けると何年後に1等が当たるのか？リアルな当選確率で時間を進め、累計損益グラフと当選履歴から宝くじの真実を見極めるWebアプリ。"
+    content="5大ジャンボ・年末ジャンボミニ・ロト7・ロト6・ミニロト・ナンバーズ3/4・スクラッチ全13種に対応。1等から末等（200円/300円）まで全等級をリアル確率で再現し、累計損益グラフと当選履歴から宝くじの真実を見極めるWebアプリ。"
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -27,11 +27,11 @@
       <div class="header__title-group">
         <h1>宝くじ、当たるかな？</h1>
         <p class="header__subtitle">
-          何枚・いつ買うかを選んで時間を進め、累計損益と1等当選までの歳月を見極めるシミュレーター
+          全13種の宝くじ・全等級（1等〜末等）をリアル確率でシミュレーションし、累計損益と当選履歴を見極める
         </p>
       </div>
       <div class="header__note">
-        2026年公式ユニット確率準拠・非課税換算
+        2026年公式確率・理論値準拠（非課税換算）
       </div>
     </header>
 
@@ -40,85 +40,51 @@
       <aside class="panel controls" aria-label="購入設定と操作">
         <section>
           <div class="section-label">
-            <h2>1. いつ買う？（複数選択可）</h2>
-            <span>対象くじ</span>
+            <h2>1. どの宝くじを買う？（複数可）</h2>
+            <span id="selected-count-label">1種類選択中</span>
           </div>
 
-          <div class="lottery-list" id="lottery-list">
-            <button
-              type="button"
-              class="lottery-option is-selected"
-              id="opt-nenmatsu"
-              data-lottery="nenmatsu"
-              aria-pressed="true"
-            >
-              <span class="lottery-option__check" aria-hidden="true">✓</span>
-              <span class="lottery-option__body">
-                <span class="lottery-option__top">
-                  <span class="lottery-option__name">年末ジャンボ</span>
-                  <span class="lottery-option__season">毎年 12月</span>
-                </span>
-                <span class="lottery-option__meta">
-                  <span>1枚 <strong>300円</strong></span>
-                  <span>1等 <strong>7億円</strong>（1/2,000万）</span>
-                </span>
-              </span>
+          <!-- カテゴリ切替タブ -->
+          <div class="seg-group cat-tabs" id="category-tabs" role="tablist">
+            <button type="button" class="seg-btn is-active" data-cat="jumbo" role="tab" aria-selected="true">
+              ジャンボ <span class="cat-badge" id="cat-badge-jumbo">1</span>
             </button>
-
-            <button
-              type="button"
-              class="lottery-option"
-              id="opt-summer"
-              data-lottery="summer"
-              aria-pressed="false"
-            >
-              <span class="lottery-option__check" aria-hidden="true"></span>
-              <span class="lottery-option__body">
-                <span class="lottery-option__top">
-                  <span class="lottery-option__name">サマージャンボ</span>
-                  <span class="lottery-option__season">毎年 8月</span>
-                </span>
-                <span class="lottery-option__meta">
-                  <span>1枚 <strong>300円</strong></span>
-                  <span>1等 <strong>5億円</strong>（1/1,000万）</span>
-                </span>
-              </span>
+            <button type="button" class="seg-btn" data-cat="numbers" role="tab" aria-selected="false">
+              ロト・数字 <span class="cat-badge" id="cat-badge-numbers" hidden>0</span>
             </button>
-
-            <button
-              type="button"
-              class="lottery-option"
-              id="opt-scratch"
-              data-lottery="scratch"
-              aria-pressed="false"
-            >
-              <span class="lottery-option__check" aria-hidden="true"></span>
-              <span class="lottery-option__body">
-                <span class="lottery-option__top">
-                  <span class="lottery-option__name">スクラッチ</span>
-                  <span class="lottery-option__season">通年発売</span>
-                </span>
-                <span class="lottery-option__meta">
-                  <span>1枚 <strong>200円</strong></span>
-                  <span>1等 <strong>100万円</strong>（約1/16.7万）</span>
-                </span>
-              </span>
+            <button type="button" class="seg-btn" data-cat="scratch" role="tab" aria-selected="false">
+              スクラッチ <span class="cat-badge" id="cat-badge-scratch" hidden>0</span>
             </button>
           </div>
 
-          <div class="sub-option" id="scratch-freq-wrap" hidden>
-            <div class="sub-option__title">スクラッチの購入頻度</div>
-            <div class="seg-group" id="scratch-freq-group">
-              <button type="button" class="seg-btn" data-freq="1">年1回</button>
-              <button type="button" class="seg-btn is-active" data-freq="12">毎月</button>
-              <button type="button" class="seg-btn" data-freq="52">毎週</button>
+          <!-- クイックセット -->
+          <div class="bundle-row" id="bundle-presets">
+            <button type="button" class="bundle-btn" data-bundle="nenmatsu">年末のみ</button>
+            <button type="button" class="bundle-btn" data-bundle="jumbo5">5大ジャンボ全部</button>
+            <button type="button" class="bundle-btn" data-bundle="lotos">ロト3種</button>
+            <button type="button" class="bundle-btn" data-bundle="all">全13種</button>
+          </div>
+
+          <!-- くじ一覧（カテゴリ別に動的描画） -->
+          <div class="lottery-list" id="lottery-list"></div>
+
+          <!-- 選択中チップ一覧 -->
+          <div class="selected-chips" id="selected-chips" aria-label="選択中の宝くじ一覧"></div>
+
+          <!-- ロト・ナンバーズ・スクラッチの購入ペース -->
+          <div class="sub-option" id="pace-option-wrap" hidden>
+            <div class="sub-option__title">通年くじ（ロト・数字・スクラッチ）の購入ペース</div>
+            <div class="seg-group" id="pace-mode-group">
+              <button type="button" class="seg-btn is-active" data-pace="standard">各くじ標準</button>
+              <button type="button" class="seg-btn" data-pace="monthly">月1回</button>
+              <button type="button" class="seg-btn" data-pace="yearly">年1回</button>
             </div>
           </div>
         </section>
 
         <section>
           <div class="section-label">
-            <h2>2. 1回に何枚買う？</h2>
+            <h2>2. 1回に何枚（口）買う？</h2>
             <span id="draw-cost-hint">1回 30,000円</span>
           </div>
 
@@ -133,11 +99,12 @@
                 value="100"
                 inputmode="numeric"
               />
-              <span>枚 / 回</span>
+              <span>枚・口 / 回</span>
             </label>
           </div>
 
           <div class="preset-row" id="ticket-presets">
+            <button type="button" class="preset-btn" data-tickets="1">1枚</button>
             <button type="button" class="preset-btn" data-tickets="10">10枚</button>
             <button type="button" class="preset-btn" data-tickets="30">30枚</button>
             <button type="button" class="preset-btn is-active" data-tickets="100">100枚</button>
@@ -244,7 +211,7 @@
               <span class="status-badge" id="balance-badge">¥0</span>
             </div>
             <div class="kpi-card__value" id="kpi-balance">0円</div>
-            <div class="kpi-card__sub" id="kpi-peak">最高: 0円</div>
+            <div class="kpi-card__sub" id="kpi-peak">最高到達: 0円</div>
           </div>
 
           <div class="kpi-card">
@@ -252,7 +219,7 @@
               <span>累計投資 / 当選</span>
             </div>
             <div class="kpi-card__value" id="kpi-cost">0円</div>
-            <div class="kpi-card__sub" id="kpi-win">累計当選: 0円（0枚）</div>
+            <div class="kpi-card__sub" id="kpi-win">当選: 0円（0本）</div>
           </div>
 
           <div class="kpi-card">
@@ -292,12 +259,12 @@
         <section class="verdict" id="verdict-box" aria-live="polite">
           <div class="verdict__title" id="verdict-title">シミュレーション待機中</div>
           <div class="verdict__body" id="verdict-body">
-            購入する宝くじと枚数を選び、時間を進めて損益の推移を確かめてみましょう。
+            ジャンボ・ロト・ナンバーズ・スクラッチから選んで時間を進め、損益の推移を確かめてみましょう。
           </div>
         </section>
 
-        <!-- 当選履歴＆等級サマリー -->
-        <section class="panel bottom-panel" aria-label="当選履歴と等級別集計">
+        <!-- 当選履歴＆全等級サマリー -->
+        <section class="panel bottom-panel" aria-label="当選履歴と全等級別集計">
           <div class="tab-bar">
             <div class="tab-list" role="tablist">
               <button
@@ -308,7 +275,7 @@
                 aria-selected="true"
                 data-tab="history"
               >
-                高額当選の履歴
+                当選履歴（全等級）
               </button>
               <button
                 type="button"
@@ -318,16 +285,25 @@
                 aria-selected="false"
                 data-tab="tiers"
               >
-                等級別の当選回数・確率
+                全等級の当選回数・確率
               </button>
             </div>
-            <span class="tab-meta" id="history-count-label">記録 0件</span>
+            <span class="tab-meta" id="history-count-label">累計当選 0本</span>
           </div>
 
           <div class="tab-pane" id="pane-history" role="tabpanel">
+            <div class="history-toolbar">
+              <div class="filter-pills" id="history-filter-group">
+                <button type="button" class="filter-pill is-active" data-filter="all">すべて（末等含む）</button>
+                <button type="button" class="filter-pill" data-filter="mid">1万円以上</button>
+                <button type="button" class="filter-pill" data-filter="major">高額のみ</button>
+              </div>
+              <span class="history-toolbar__hint" id="history-showing-label">最新表示 0件</span>
+            </div>
+
             <ul class="history-list" id="history-list">
               <li class="history-empty">
-                まだ高額当選の履歴はありません。時間を進めると「◯◯年目に当たりました」の記録がここに追加されます。
+                まだ当選履歴はありません。時間を進めると、末等（200円・300円・1,000円）から1等まですべての当選がここに追加されます。
               </li>
             </ul>
           </div>
@@ -346,6 +322,7 @@
                   </tr>
                 </thead>
                 <tbody id="tier-table-body"></tbody>
+                <tfoot id="tier-table-foot"></tfoot>
               </table>
             </div>
           </div>
