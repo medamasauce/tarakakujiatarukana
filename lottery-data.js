@@ -391,6 +391,12 @@ export function formatYen(amount, { showSign = false, compact = false } = {}) {
 
   if (abs === 0) return '0円';
 
+  if (abs >= 1_000_000_000_000) {
+    const cho = abs / 1_000_000_000_000;
+    const digits = cho >= 100 ? 0 : cho >= 10 ? 1 : 2;
+    return `${sign}${cho.toFixed(digits).replace(/\.0+$/, '').replace(/(\.\d*[1-9])0+$/, '$1')}兆円`;
+  }
+
   if (compact) {
     if (abs >= 100_000_000) {
       const oku = abs / 100_000_000;
@@ -418,6 +424,14 @@ export function formatYen(amount, { showSign = false, compact = false } = {}) {
     return `${sign}${man.toLocaleString('ja-JP')}万${rest.toLocaleString('ja-JP')}円`;
   }
   return `${sign}${abs.toLocaleString('ja-JP')}円`;
+}
+
+/**
+ * 西暦表記（4桁はカンマなし、1万年超えは読みやすくカンマあり）
+ */
+export function formatCalendarYear(calYear) {
+  if (calYear < 10_000) return `西暦 ${calYear}年`;
+  return `西暦 ${calYear.toLocaleString('ja-JP')}年`;
 }
 
 /**

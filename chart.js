@@ -6,7 +6,7 @@
  * - ホバー／タッチで任意時点の年数・累計損益を精査可能
  */
 
-import { START_YEAR, formatYen } from './lottery-data.js';
+import { START_YEAR, formatYen, formatCalendarYear } from './lottery-data.js';
 
 /**
  * 値に対して見やすいキリの良い上限値（1, 2, 2.5, 5 × 10^n）を返す
@@ -100,7 +100,7 @@ export class ProfitChart {
     if (!parent) return;
     const rect = parent.getBoundingClientRect();
     const w = Math.max(280, Math.floor(rect.width));
-    const h = w < 520 ? 300 : 370;
+    const h = w < 520 ? 250 : 330;
 
     this.width = w;
     this.height = h;
@@ -541,7 +541,7 @@ export class ProfitChart {
     const line1 =
       pt.year === 0
         ? '開始時点 (0年目)'
-        : `${pt.year.toLocaleString('ja-JP')}年目（西暦 ${calYear.toLocaleString('ja-JP')}年）`;
+        : `${pt.year.toLocaleString('ja-JP')}年目（${formatCalendarYear(calYear)}）`;
     const line2 = `累計損益: ${formatYen(pt.balance, { showSign: true })}`;
 
     ctx.save();

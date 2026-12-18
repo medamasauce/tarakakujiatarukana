@@ -27,24 +27,40 @@
       <div class="header__title-group">
         <h1>宝くじ、当たるかな？</h1>
         <p class="header__subtitle">
-          全13種の宝くじ・全等級（1等〜末等）をリアル確率でシミュレーションし、累計損益と当選履歴を見極める
+          全13種・全等級（1等〜末等）をリアル確率で回し、累計損益と当選までの歳月を見極める
         </p>
       </div>
       <div class="header__note">
-        2026年公式確率・理論値準拠（非課税換算）
+        2026年公式確率・非課税換算
       </div>
     </header>
 
+    <!-- モバイル専用：コンパクト購入条件サマリー＆開閉トリガー -->
+    <div class="mobile-config-bar" id="mobile-config-bar">
+      <div class="mobile-config-bar__info">
+        <span class="mobile-config-bar__summary" id="mobile-summary-text">年末・100枚/回</span>
+        <span class="mobile-config-bar__meta" id="mobile-summary-meta">年間 3万円 ・ 1等平均 約20.0万年</span>
+      </div>
+      <button
+        type="button"
+        class="mobile-config-bar__toggle"
+        id="btn-mobile-config"
+        aria-expanded="false"
+        aria-controls="controls-panel"
+      >
+        購入条件を変更 ▾
+      </button>
+    </div>
+
     <main class="workspace">
-      <!-- 左パネル：購入設定＆シミュレーション操作 -->
-      <aside class="panel controls" aria-label="購入設定と操作">
+      <!-- 左パネル：購入条件設定（モバイルでは初期折りたたみ・1タップで展開） -->
+      <aside class="panel controls" id="controls-panel" aria-label="購入条件の設定">
         <section>
           <div class="section-label">
             <h2>1. どの宝くじを買う？（複数可）</h2>
             <span id="selected-count-label">1種類選択中</span>
           </div>
 
-          <!-- カテゴリ切替タブ -->
           <div class="seg-group cat-tabs" id="category-tabs" role="tablist">
             <button type="button" class="seg-btn is-active" data-cat="jumbo" role="tab" aria-selected="true">
               ジャンボ <span class="cat-badge" id="cat-badge-jumbo">1</span>
@@ -57,23 +73,21 @@
             </button>
           </div>
 
-          <!-- クイックセット -->
           <div class="bundle-row" id="bundle-presets">
             <button type="button" class="bundle-btn" data-bundle="nenmatsu">年末のみ</button>
-            <button type="button" class="bundle-btn" data-bundle="jumbo5">5大ジャンボ全部</button>
+            <button type="button" class="bundle-btn" data-bundle="jumbo5">5大ジャンボ</button>
             <button type="button" class="bundle-btn" data-bundle="lotos">ロト3種</button>
             <button type="button" class="bundle-btn" data-bundle="all">全13種</button>
           </div>
 
-          <!-- くじ一覧（カテゴリ別に動的描画） -->
           <div class="lottery-list" id="lottery-list"></div>
 
-          <!-- 選択中チップ一覧 -->
-          <div class="selected-chips" id="selected-chips" aria-label="選択中の宝くじ一覧"></div>
+          <div class="selected-chips-wrap">
+            <div class="selected-chips" id="selected-chips" aria-label="選択中の宝くじ一覧"></div>
+          </div>
 
-          <!-- ロト・ナンバーズ・スクラッチの購入ペース -->
           <div class="sub-option" id="pace-option-wrap" hidden>
-            <div class="sub-option__title">通年くじ（ロト・数字・スクラッチ）の購入ペース</div>
+            <div class="sub-option__title">通年くじ（ロト・数字・スクラッチ）のペース</div>
             <div class="seg-group" id="pace-mode-group">
               <button type="button" class="seg-btn is-active" data-pace="standard">各くじ標準</button>
               <button type="button" class="seg-btn" data-pace="monthly">月1回</button>
@@ -103,7 +117,8 @@
             </label>
           </div>
 
-          <div class="preset-row" id="ticket-presets">
+          <!-- 3×2均等グリッド（孤立ボタン解消＋タップ領域拡大） -->
+          <div class="preset-grid" id="ticket-presets">
             <button type="button" class="preset-btn" data-tickets="1">1枚</button>
             <button type="button" class="preset-btn" data-tickets="10">10枚</button>
             <button type="button" class="preset-btn" data-tickets="30">30枚</button>
@@ -143,63 +158,66 @@
             <div class="plan-stat__value" id="preview-return-rate">50.0%</div>
           </div>
           <div class="plan-stat--wide">
-            <span class="plan-stat__label">1等が当たるまでの平均待機年数</span>
+            <span class="plan-stat__label">最上位当選までの平均待機年数</span>
             <span class="plan-stat__value" id="preview-expected-years">約20.0万年</span>
           </div>
         </section>
 
-        <!-- 実行ボタン -->
-        <section class="action-stack">
-          <button type="button" class="btn btn--primary" id="btn-toggle-run">
-            ▶ シミュレーション開始
-          </button>
-          <button type="button" class="btn btn--warp" id="btn-warp-top">
-            ⚡ 1等が当たるまで早送り
-          </button>
-          <button type="button" class="btn btn--ghost" id="btn-reset">
-            ↻ 0年目にリセット
-          </button>
-        </section>
-
-        <!-- 進行速度・停止条件 -->
-        <section class="sim-options">
-          <div>
-            <div class="section-label">
-              <h2>時間の進み方</h2>
-              <span id="speed-hint">100年 / 秒</span>
-            </div>
-            <div class="speed-row" id="speed-group">
-              <button type="button" class="speed-btn" data-speed="1">1年</button>
-              <button type="button" class="speed-btn" data-speed="10">10年</button>
-              <button type="button" class="speed-btn is-active" data-speed="100">100年</button>
-              <button type="button" class="speed-btn" data-speed="1000">1千</button>
-              <button type="button" class="speed-btn" data-speed="10000">1万</button>
-            </div>
-          </div>
-
-          <div>
-            <div class="section-label">
-              <h2>自動ストップ条件</h2>
-            </div>
-            <select id="stop-condition" class="select-field" aria-label="自動ストップ条件">
-              <option value="none">ずっと続ける（手動停止）</option>
-              <option value="first_top" selected>1等が当たったら停止</option>
-              <option value="positive">累計収支がプラスになったら停止</option>
-              <option value="year_100">100年で停止（人生1回分）</option>
-              <option value="year_1000">1,000年で停止</option>
-            </select>
-          </div>
-        </section>
+        <button type="button" class="btn btn--primary mobile-close-config" id="btn-mobile-config-done">
+          この条件でグラフへ戻る
+        </button>
       </aside>
 
-      <!-- 右ステージ：メトリクス・動的グラフ・履歴 -->
+      <!-- 右メインステージ：操作バー・KPI・動的グラフ・履歴をファーストビュー内に集約 -->
       <div class="stage">
+        <!-- 統合プレイバックバー（PC・スマホ双方でファーストビュー最上部に常設） -->
+        <section class="panel playback-bar" aria-label="シミュレーション操作">
+          <div class="playback-bar__primary">
+            <button type="button" class="btn btn--primary" id="btn-toggle-run">
+              ▶ シミュレーション開始
+            </button>
+            <button type="button" class="btn btn--warp" id="btn-warp-top">
+              ⚡ 1等まで早送り
+            </button>
+            <button type="button" class="btn btn--step" id="btn-step-one" title="1年だけ進めて結果を確認">
+              +1年
+            </button>
+            <button type="button" class="btn btn--ghost" id="btn-reset" title="0年目にリセット">
+              ↻ リセット
+            </button>
+          </div>
+
+          <div class="playback-bar__secondary">
+            <div class="playback-group">
+              <span class="playback-label">速度 <strong id="speed-hint">100年/秒</strong></span>
+              <div class="speed-row" id="speed-group">
+                <button type="button" class="speed-btn" data-speed="1">1年</button>
+                <button type="button" class="speed-btn" data-speed="10">10年</button>
+                <button type="button" class="speed-btn is-active" data-speed="100">100年</button>
+                <button type="button" class="speed-btn" data-speed="1000">1千</button>
+                <button type="button" class="speed-btn" data-speed="10000">1万</button>
+              </div>
+            </div>
+
+            <div class="playback-group playback-group--stop">
+              <label class="playback-label" for="stop-condition">自動停止</label>
+              <select id="stop-condition" class="select-field" aria-label="自動ストップ条件">
+                <option value="none">手動停止</option>
+                <option value="first_top" selected>1等・最上位で停止</option>
+                <option value="positive">黒字になったら停止</option>
+                <option value="year_100">100年で停止</option>
+                <option value="year_1000">1,000年で停止</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
         <!-- 4指標 KPI -->
         <section class="kpi-grid" aria-label="シミュレーション現在値">
           <div class="kpi-card">
             <div class="kpi-card__label">
               <span>経過年数</span>
-              <span class="status-badge" id="era-badge">スタート前</span>
+              <span class="status-badge" id="era-badge">待機中</span>
             </div>
             <div class="kpi-card__value" id="kpi-year">0年目</div>
             <div class="kpi-card__sub" id="kpi-calendar">西暦 2026年〜</div>
@@ -237,9 +255,9 @@
           <div class="chart-header">
             <h2 class="chart-header__title">累計損益の推移（グラフ上限は自動スケール）</h2>
             <div class="chart-meta">
-              <span class="legend-item"><span class="legend-dot legend-dot--pos"></span>プラス収支</span>
-              <span class="legend-item"><span class="legend-dot legend-dot--neg"></span>マイナス収支</span>
-              <span class="legend-item"><span class="legend-dot legend-dot--top"></span>高額・1等当選</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--pos"></span>プラス</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--neg"></span>マイナス</span>
+              <span class="legend-item"><span class="legend-dot legend-dot--top"></span>高額・1等</span>
             </div>
           </div>
 
@@ -249,9 +267,9 @@
 
           <div class="chart-scale-bar">
             <span>
-              現在の表示レンジ：上限 <strong id="scale-max">+50万円</strong> ／ 下限 <strong id="scale-min">-50万円</strong>
+              表示レンジ：上限 <strong id="scale-max">+50万円</strong> ／ 下限 <strong id="scale-min">-50万円</strong>
             </span>
-            <span>グラフ上にカーソルを合わせると各年の詳細を確認できます</span>
+            <span class="chart-scale-bar__tip">カーソル／タップで各年の詳細を確認</span>
           </div>
         </section>
 
@@ -259,7 +277,7 @@
         <section class="verdict" id="verdict-box" aria-live="polite">
           <div class="verdict__title" id="verdict-title">シミュレーション待機中</div>
           <div class="verdict__body" id="verdict-body">
-            ジャンボ・ロト・ナンバーズ・スクラッチから選んで時間を進め、損益の推移を確かめてみましょう。
+            まずは「+1年」で1年分を試すか、「シミュレーション開始」「1等まで早送り」で長期の損益推移を確かめてみましょう。
           </div>
         </section>
 
@@ -285,7 +303,7 @@
                 aria-selected="false"
                 data-tab="tiers"
               >
-                全等級の当選回数・確率
+                全等級の回数・確率
               </button>
             </div>
             <span class="tab-meta" id="history-count-label">累計当選 0本</span>
@@ -298,12 +316,12 @@
                 <button type="button" class="filter-pill" data-filter="mid">1万円以上</button>
                 <button type="button" class="filter-pill" data-filter="major">高額のみ</button>
               </div>
-              <span class="history-toolbar__hint" id="history-showing-label">最新表示 0件</span>
+              <span class="history-toolbar__hint" id="history-showing-label">表示中 0件</span>
             </div>
 
             <ul class="history-list" id="history-list">
               <li class="history-empty">
-                まだ当選履歴はありません。時間を進めると、末等（200円・300円・1,000円）から1等まですべての当選がここに追加されます。
+                まだ当選履歴はありません。「+1年」や「シミュレーション開始」を押すと、末等（200円・300円・1,000円）から1等まですべての当選が記録されます。
               </li>
             </ul>
           </div>

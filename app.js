@@ -1,16 +1,17 @@
 /**
  * アプリケーションコントローラー
- * 全13種の宝くじ選択・全等級の当選履歴フィルタ・時間進行・動的グラフを統合管理
+ * 全13種の宝くじ選択・全等級の当選履歴フィルタ・プレイバックバー（+1年ステップ含む）・
+ * モバイル折りたたみ設定バー・動的グラフを統合管理
  */
 
 import {
   LOTTERIES,
   LOTTERY_LIST,
   START_YEAR,
-  getDrawsPerYear,
   getPlanSummary,
   formatYen,
   formatYears,
+  formatCalendarYear,
   getTimeScaleLabel,
 } from './lottery-data.js';
 import { LotterySimulator } from './simulator.js';
@@ -49,12 +50,19 @@ const state = {
   warping: false,
   warpStepsPerFrame: 40,
   activeTab: 'history',
-  historyFilter: 'all', // 'all' | 'mid' | 'major'
+  historyFilter: 'all',
+  mobileConfigOpen: false,
 };
 
 const simulator = new LotterySimulator(state);
 
 const el = {
+  controlsPanel: document.getElementById('controls-panel'),
+  btnMobileConfig: document.getElementById('btn-mobile-config'),
+  btnMobileConfigDone: document.getElementById('btn-mobile-config-done'),
+  mobileSummaryText: document.getElementById('mobile-summary-text'),
+  mobileSummaryMeta: document.getElementById('mobile-summary-meta'),
+
   categoryTabs: [...document.querySelectorAll('[data-cat]')],
   catBadgeJumbo: document.getElementById('cat-badge-jumbo'),
   catBadgeNumbers: document.getElementById('cat-badge-numbers'),
@@ -79,6 +87,7 @@ const el = {
 
   btnToggleRun: document.getElementById('btn-toggle-run'),
   btnWarpTop: document.getElementById('btn-warp-top'),
+  btnStepOne: document.getElementById('btn-step-one'),
   btnReset: document.getElementById('btn-reset'),
   speedButtons: [...document.querySelectorAll('[data-speed]')],
   speedHint: document.getElementById('speed-hint'),
@@ -128,8 +137,14 @@ let lastFrameTime = 0;
 let yearAccumulator = 0;
 let lastRenderedHistoryKey = '';
 
+function setMobileConfigOpen(open) {
+  state.mobileConfigOpen = open;
+  el.controlsPanel.classList.toggle('is-mobile-open', open);
+  el.btnMobileConfig.setAttribute('aria-expanded', String(open));
+  el.btnMobileConfig.textContent = open ? '設定を閉じる ▴' : '購入条件を変更 ▾';
+}
+
 function renderLotterySelector() {
-  // カテゴリ別選択数バッジ
   const counts = { jumbo: 0, numbers: 0, scratch: 0 };
   for (const id of state.selectedIds) {
     const lot = LOTTERIES[id];
@@ -144,7 +159,6 @@ function renderLotterySelector() {
   el.catBadgeScratch.hidden = counts.scratch === 0;
   el.selectedCountLabel.textContent = `${state.selectedIds.length}種類選択中`;
 
-  // 表示中カテゴリのくじカードを描画
   const items = LOTTERY_LIST.filter((l) => l.category === state.activeCategory);
   el.lotteryList.innerHTML = items
     .map((lot) => {
@@ -164,9 +178,7 @@ function renderLotterySelector() {
               <span class="lottery-option__season">${lot.seasonLabel}</span>
             </span>
             <span class="lottery-option__meta">
-              <span>1枚 <strong>${lot.price}円</strong></span>
-              <span><strong>${lot.topPrizeLabel}</strong>（${lot.topOddsLabel}）</span>
-              <span>全${lot.tiers.length}等級・末等${formatYen(lowestTier.prize)}</span>
+              ${lot.price}円 ・ <strong>${lot.topPrizeLabel}</strong>（${lot.topOddsLabel}）・末等${formatYen(lowestTier.prize)}
             </span>
           </span>
         </button>
@@ -174,7 +186,6 @@ function renderLotterySelector() {
     })
     .join('');
 
-  // 選択中チップ
   el.selectedChips.innerHTML = state.selectedIds
     .map((id) => {
       const lot = LOTTERIES[id];
@@ -208,6 +219,7 @@ function onSelectionChanged() {
     chart.resetScale(getPlanSummary(state).annualCost);
     chart.draw(simulator, { snap: true });
   }
+  renderStats();
   renderTierTable();
 }
 
@@ -224,13 +236,20 @@ function updatePlanPreview() {
     if (lot.supportsRenban) hasJumbo = true;
   }
 
-  el.drawCostHint.textContent = `1回 ${formatYen(singleDrawSum)}`;
+  el.drawCostHint.textContent = `1回 ${formatYen(singleDrawSum, { compact: singleDrawSum >= 100_000_000 })}`;
   el.previewAnnualCost.textContent = formatYen(summary.annualCost, { compact: summary.annualCost >= 100_000_000 });
   el.previewReturnRate.textContent = `${(summary.returnRate * 100).toFixed(1)}%`;
   el.previewExpectedYears.textContent = formatYears(summary.expectedYearsToTop);
 
   el.paceOptionWrap.hidden = !hasFlexible;
   el.buyModeRow.hidden = !hasJumbo;
+
+  // モバイル用サマリーバー更新
+  const names = state.selectedIds.map((id) => LOTTERIES[id].shortName);
+  const nameSummary =
+    names.length <= 2 ? names.join('＋') : `${names[0]}・${names[1]} 他${names.length - 2}種`;
+  el.mobileSummaryText.textContent = `${nameSummary} ・ ${state.ticketsPerDraw.toLocaleString('ja-JP')}枚/回`;
+  el.mobileSummaryMeta.textContent = `年間 ${formatYen(summary.annualCost, { compact: true })} ・ 1等平均 ${formatYears(summary.expectedYearsToTop)}`;
 }
 
 function triggerJackpotFlash() {
@@ -239,13 +258,19 @@ function triggerJackpotFlash() {
   el.chartPanel.classList.add('is-jackpot-flash');
 }
 
+function getTopBadgeLabel() {
+  const hasNumbers =
+    state.selectedIds.includes('numbers3') || state.selectedIds.includes('numbers4');
+  return hasNumbers ? '最上位' : '1等';
+}
+
 function renderStats() {
   const yr = simulator.year;
   el.kpiYear.textContent = `${yr.toLocaleString('ja-JP')}年目`;
   el.kpiCalendar.textContent =
     yr === 0
       ? `西暦 ${START_YEAR}年〜`
-      : `西暦 ${(START_YEAR + yr - 1).toLocaleString('ja-JP')}年`;
+      : formatCalendarYear(START_YEAR + yr - 1);
   el.eraBadge.textContent = getTimeScaleLabel(yr);
 
   const bal = simulator.balance;
@@ -282,7 +307,7 @@ function renderStats() {
     el.kpiRoi.classList.remove('is-positive', 'is-negative');
   }
 
-  el.topCountBadge.textContent = `1等 ${simulator.topWinCount.toLocaleString('ja-JP')}回`;
+  el.topCountBadge.textContent = `${getTopBadgeLabel()} ${simulator.topWinCount.toLocaleString('ja-JP')}回`;
   if (simulator.bestWinRecord) {
     const b = simulator.bestWinRecord;
     el.kpiBestWin.textContent = `最高: ${b.year.toLocaleString('ja-JP')}年目 ${b.shortName} ${b.tierName} (${formatYen(b.prize, { compact: true })})`;
@@ -308,7 +333,7 @@ function renderHistory(force = false) {
   if (hist.length === 0) {
     const emptyMsg =
       state.historyFilter === 'all'
-        ? 'まだ当選履歴はありません。時間を進めると、末等（200円・300円・1,000円）から1等まですべての当選がここに追加されます。'
+        ? 'まだ当選履歴はありません。「+1年」や「シミュレーション開始」を押すと、末等（200円・300円・1,000円）から1等まですべての当選が記録されます。'
         : state.historyFilter === 'mid'
           ? 'まだ1万円以上の当選はありません。「すべて（末等含む）」に切り替えると少額当選も確認できます。'
           : 'まだ高額当選はありません。「すべて（末等含む）」に切り替えると小当たり・中当たりも確認できます。';
@@ -343,7 +368,7 @@ function renderHistory(force = false) {
     li.innerHTML = `
       <div class="history-item__year">
         ${item.year.toLocaleString('ja-JP')}年目
-        <small>西暦 ${item.calendarYear.toLocaleString('ja-JP')}年</small>
+        <small>${formatCalendarYear(item.calendarYear)}</small>
       </div>
       <div class="history-item__desc">
         <div class="history-item__headline">
@@ -414,10 +439,10 @@ function updateRunButtons() {
   }
 
   if (state.warping) {
-    el.btnWarpTop.textContent = '⏹ 早送りを止める';
+    el.btnWarpTop.textContent = '⏹ 早送り停止';
     el.btnWarpTop.classList.add('is-warping');
   } else {
-    el.btnWarpTop.textContent = '⚡ 1等が当たるまで早送り';
+    el.btnWarpTop.textContent = '⚡ 1等まで早送り';
     el.btnWarpTop.classList.remove('is-warping');
   }
 }
@@ -482,6 +507,7 @@ function tick(now) {
 }
 
 function startNormalRun() {
+  if (state.mobileConfigOpen) setMobileConfigOpen(false);
   simulator.stoppedReason = null;
   state.warping = false;
   state.running = true;
@@ -494,6 +520,7 @@ function startNormalRun() {
 }
 
 function startWarpToTop() {
+  if (state.mobileConfigOpen) setMobileConfigOpen(false);
   simulator.stoppedReason = null;
   state.running = true;
   state.warping = true;
@@ -503,6 +530,19 @@ function startWarpToTop() {
   if (rafId === null) {
     rafId = requestAnimationFrame(tick);
   }
+}
+
+function stepSingleYear() {
+  if (state.running || state.warping) stopLoop();
+  if (state.mobileConfigOpen) setMobileConfigOpen(false);
+  simulator.stoppedReason = null;
+  const res = simulator.stepOneYear({ recordSmallHistory: true });
+  if (res.hitTop) triggerJackpotFlash();
+  renderStats();
+  renderHistory(true);
+  renderTierTable();
+  chart.draw(simulator, { snap: true });
+  updateRunButtons();
 }
 
 function resetSimulation() {
@@ -541,7 +581,14 @@ function syncTicketUI(tickets) {
 
 // --- イベント登録 ---
 
-// カテゴリタブ
+el.btnMobileConfig.addEventListener('click', () => {
+  setMobileConfigOpen(!state.mobileConfigOpen);
+});
+
+el.btnMobileConfigDone.addEventListener('click', () => {
+  setMobileConfigOpen(false);
+});
+
 for (const btn of el.categoryTabs) {
   btn.addEventListener('click', () => {
     state.activeCategory = btn.dataset.cat;
@@ -554,7 +601,6 @@ for (const btn of el.categoryTabs) {
   });
 }
 
-// クイックセット
 for (const btn of el.bundleButtons) {
   btn.addEventListener('click', () => {
     const ids = BUNDLES[btn.dataset.bundle];
@@ -564,21 +610,18 @@ for (const btn of el.bundleButtons) {
   });
 }
 
-// くじカード選択（イベント委譲）
 el.lotteryList.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-lottery]');
   if (!btn) return;
   toggleLottery(btn.dataset.lottery);
 });
 
-// 選択中チップから解除
 el.selectedChips.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-remove-lottery]');
   if (!btn) return;
   toggleLottery(btn.dataset.removeLottery);
 });
 
-// 通年くじ購入ペース
 for (const btn of el.paceModeButtons) {
   btn.addEventListener('click', () => {
     state.paceMode = btn.dataset.pace;
@@ -594,7 +637,6 @@ for (const btn of el.paceModeButtons) {
   });
 }
 
-// 枚数入力・プリセット・スライダー
 el.ticketInput.addEventListener('input', () => {
   const val = parseInt(el.ticketInput.value, 10);
   if (!Number.isNaN(val) && val >= 1) {
@@ -622,7 +664,6 @@ for (const btn of el.ticketPresetButtons) {
   });
 }
 
-// バラ / 連番
 for (const btn of el.buyModeButtons) {
   btn.addEventListener('click', () => {
     state.buyMode = btn.dataset.mode;
@@ -633,7 +674,6 @@ for (const btn of el.buyModeButtons) {
   });
 }
 
-// 再生 / 一時停止 / ワープ / リセット
 el.btnToggleRun.addEventListener('click', () => {
   if (state.running && !state.warping) {
     stopLoop();
@@ -650,26 +690,24 @@ el.btnWarpTop.addEventListener('click', () => {
   }
 });
 
+el.btnStepOne.addEventListener('click', stepSingleYear);
 el.btnReset.addEventListener('click', resetSimulation);
 
-// 進行速度
 for (const btn of el.speedButtons) {
   btn.addEventListener('click', () => {
     state.speedYearsPerSec = Number(btn.dataset.speed);
     for (const b of el.speedButtons) {
       b.classList.toggle('is-active', b === btn);
     }
-    el.speedHint.textContent = `${state.speedYearsPerSec.toLocaleString('ja-JP')}年 / 秒`;
+    el.speedHint.textContent = `${state.speedYearsPerSec.toLocaleString('ja-JP')}年/秒`;
   });
 }
 
-// 自動ストップ条件
 el.stopCondition.addEventListener('change', () => {
   state.stopCondition = el.stopCondition.value;
   simulator.setConfig(state);
 });
 
-// 下部タブ切替
 for (const btn of el.tabButtons) {
   btn.addEventListener('click', () => {
     const tab = btn.dataset.tab;
@@ -685,7 +723,6 @@ for (const btn of el.tabButtons) {
   });
 }
 
-// 当選履歴フィルタ（すべて / 1万円以上 / 高額のみ）
 for (const btn of el.historyFilterButtons) {
   btn.addEventListener('click', () => {
     state.historyFilter = btn.dataset.filter;
